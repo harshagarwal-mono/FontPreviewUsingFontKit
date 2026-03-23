@@ -1,9 +1,0 @@
-/* styles.css */
-
-/* Add styles here to customize the appearance of your app */
-#draw {
-  display: block;
-  margin: 0 auto;       /* center horizontally */
-  max-width: 100%;      /* scale down if container is smaller */
-  height: auto;         /* maintain aspect ratio */
-}

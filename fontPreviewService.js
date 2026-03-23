@@ -1,26 +1,20 @@
-// Empty
 const fontkit = require("fontkit");
+const fs = require("fs");
+const path = require("path");
 
-/**
- * Load a font (TTF/OTF/TTC)
- * styleIndex takes priority over psName
- */
+const FONT_EXTENSIONS = [".ttf", ".otf", ".ttc", ".woff", ".woff2"];
+
 function loadFont(fontPath, styleIndex, psName) {
   const file = fontkit.openSync(fontPath);
 
-  // TTC case
   if (file.fonts) {
-    if (typeof styleIndex === "number") {
-      return fontkit.openSync(fontPath, styleIndex);
-    }
-
     if (psName) {
-      const found = file.fonts.find(
-        f => f.postscriptName === psName
-      );
+      const found = file.fonts.find((f) => f.postscriptName === psName);
       if (found) return found;
     }
-
+    if (typeof styleIndex === "number" && styleIndex < file.fonts.length) {
+      return file.fonts[styleIndex];
+    }
     return file.fonts[0];
   }
 
@@ -28,54 +22,85 @@ function loadFont(fontPath, styleIndex, psName) {
 }
 
 /**
- * Generate random glyph sequence (no original characters used)
+ * Scan directories for font files and return metadata for each face.
  */
-function generateRandomGlyphs(font, length) {
-  const result = [];
+function listFonts(dirs) {
+  const results = [];
 
-  for (let i = 0; i < length; i++) {
-    const randomId = Math.floor(Math.random() * font.numGlyphs);
-    const glyph = font.getGlyph(randomId);
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
 
-    result.push({
-      id: glyph.id,
-      advanceWidth: glyph.advanceWidth,
-      path: glyph.path.toPathData()
-    });
+    const files = fs.readdirSync(dir);
+    for (const file of files) {
+      const ext = path.extname(file).toLowerCase();
+      if (!FONT_EXTENSIONS.includes(ext)) continue;
+
+      const fullPath = path.join(dir, file);
+      try {
+        const opened = fontkit.openSync(fullPath);
+
+        if (opened.fonts) {
+          opened.fonts.forEach((font, i) => {
+            results.push({
+              filePath: fullPath,
+              fileName: file,
+              format: ext.replace(".", "").toUpperCase(),
+              styleIndex: i,
+              postscriptName: font.postscriptName,
+              familyName: font.familyName,
+              subfamilyName: font.subfamilyName || "",
+              numGlyphs: font.numGlyphs,
+            });
+          });
+        } else {
+          results.push({
+            filePath: fullPath,
+            fileName: file,
+            format: ext.replace(".", "").toUpperCase(),
+            styleIndex: null,
+            postscriptName: opened.postscriptName,
+            familyName: opened.familyName,
+            subfamilyName: opened.subfamilyName || "",
+            numGlyphs: opened.numGlyphs,
+          });
+        }
+      } catch (e) {
+        console.warn(`Skipping ${file}: ${e.message}`);
+      }
+    }
   }
 
-  return result;
+  return results;
 }
 
-/**
- * Convert sentence → glyph data
- */
 function getGlyphs(font, sentence) {
   const glyphs = font.glyphsForString(sentence);
-
-  return glyphs.map(glyph => ({
+  return glyphs.map((glyph) => ({
     id: glyph.id,
     advanceWidth: glyph.advanceWidth,
-    path: glyph.path.toSVG()
+    path: glyph.path.toSVG(),
   }));
 }
 
-/**
- * MAIN API
- */
-function generatePreview({
-  fontPath,
-  psName,
-  styleIndex,
-  sentence,
-  useFallback
-}) {
+function generateRandomGlyphs(font, length) {
+  const result = [];
+  for (let i = 0; i < length; i++) {
+    const randomId = Math.floor(Math.random() * font.numGlyphs);
+    const glyph = font.getGlyph(randomId);
+    result.push({
+      id: glyph.id,
+      advanceWidth: glyph.advanceWidth,
+      path: glyph.path.toSVG(),
+    });
+  }
+  return result;
+}
+
+function generatePreview({ fontPath, psName, styleIndex, sentence, useFallback }) {
   const font = loadFont(fontPath, styleIndex, psName);
-
   const characters = [...sentence];
-
-  const unsupported = characters.some(char =>
-    !font.hasGlyphForCodePoint(char.codePointAt(0))
+  const unsupported = characters.some(
+    (char) => !font.hasGlyphForCodePoint(char.codePointAt(0)),
   );
 
   let glyphs;
@@ -92,13 +117,11 @@ function generatePreview({
     fontInfo: {
       postscriptName: font.postscriptName,
       familyName: font.familyName,
-      unitsPerEm: font.unitsPerEm
+      unitsPerEm: font.unitsPerEm,
     },
     glyphs,
-    usedFallback
+    usedFallback,
   };
 }
 
-module.exports = {
-  generatePreview
-};
+module.exports = { generatePreview, listFonts };
