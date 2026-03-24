@@ -84,19 +84,32 @@ function getGlyphs(font, sentence) {
 
 function generateRandomGlyphs(font, length) {
   const result = [];
-  for (let i = 0; i < length; i++) {
+  const maxAttempts = length * 10;
+  let attempts = 0;
+
+  while (result.length < length && attempts < maxAttempts) {
+    attempts++;
     const randomId = Math.floor(Math.random() * font.numGlyphs);
     const glyph = font.getGlyph(randomId);
+    if (!glyph || !glyph.path) continue;
+
     result.push({
       id: glyph.id,
       advanceWidth: glyph.advanceWidth,
       path: glyph.path.toSVG(),
     });
   }
+
   return result;
 }
 
-function generatePreview({ fontPath, psName, styleIndex, sentence, useFallback }) {
+function generatePreview({
+  fontPath,
+  psName,
+  styleIndex,
+  sentence,
+  useFallback,
+}) {
   const font = loadFont(fontPath, styleIndex, psName);
   const characters = [...sentence];
   const unsupported = characters.some(

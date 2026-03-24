@@ -3,7 +3,6 @@ const path = require('node:path')
 const { generatePreview, listFonts } = require("./fontPreviewService.js");
 
 const FONT_DIRS = [
-  __dirname,
   path.join(__dirname, 'sample-fonts'),
 ];
 
