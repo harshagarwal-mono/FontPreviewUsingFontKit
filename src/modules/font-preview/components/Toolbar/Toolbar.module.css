@@ -1,0 +1,59 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #1a1a2e;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.toolbar__title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbar__sizeLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #a0a0b0;
+  cursor: default;
+}
+
+.toolbar__sizeValue {
+  color: #fff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+  text-align: right;
+}
+
+.toolbar__slider {
+  -webkit-appearance: none;
+  width: 120px;
+  height: 4px;
+  background: #3a3a5c;
+  border-radius: 2px;
+  outline: none;
+}
+
+.toolbar__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+}

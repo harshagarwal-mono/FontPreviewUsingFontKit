@@ -1,0 +1,67 @@
+.fontCard {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.fontCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.fontCard__meta {
+  margin-bottom: 12px;
+}
+
+.fontCard__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-bottom: 6px;
+}
+
+.fontCard__subfamily {
+  font-weight: 400;
+  color: #86868b;
+}
+
+.fontCard__details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fontCard__badgeFormat,
+.fontCard__badgeGlyphs {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.fontCard__badgeFormat {
+  background: #1a1a2e;
+  color: #fff;
+}
+
+.fontCard__badgeGlyphs {
+  background: #e5e5ea;
+  color: #1d1d1f;
+}
+
+.fontCard__ps {
+  font-size: 12px;
+  color: #86868b;
+  font-family: 'SF Mono', Menlo, monospace;
+}
+
+.fontCard__canvas {
+  display: block;
+  max-width: 100%;
+}
