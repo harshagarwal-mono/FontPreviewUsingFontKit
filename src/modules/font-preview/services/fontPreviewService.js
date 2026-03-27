@@ -17,20 +17,22 @@ class FontPreviewService {
   }
 
   /**
-   * Fetch the list of available fonts from the main process.
-   * @returns {Promise<Array>} Array of font metadata objects
-   */
-  async listFonts() {
-    return fontAPI?.listFonts?.() ?? [];
-  }
-
-  /**
    * Generate a glyph-level preview for a given font + sentence.
    * @param {{ fontPath: string, styleIndex?: number, sentence: string, useFallback?: boolean }} options
-   * @returns {Promise<{ fontInfo: object, glyphs: Array, usedFallback: boolean } | null>}
+   * @returns {Promise<{ unitsPerEm: number, glyphs: Array<{ advanceWidth: number, path: string }>, usedFallback: boolean } | null>}
    */
   async generatePreview(options) {
     return fontAPI?.generatePreview?.(options) ?? null;
+  }
+
+  /**
+   * Fetch metadata for one font face (cached in main process).
+   * @param {string} fontPath
+   * @param {number} [styleIndex]
+   * @returns {Promise<object | null>}
+   */
+  async getFontInfo(fontPath, styleIndex) {
+    return fontAPI?.getFontInfo?.(fontPath, styleIndex) ?? null;
   }
 }
 

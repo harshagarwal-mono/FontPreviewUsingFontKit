@@ -1,8 +1,5 @@
 const fontkit = require("fontkit");
-const fs = require("fs");
 const path = require("path");
-
-const FONT_EXTENSIONS = [".ttf", ".otf", ".ttc", ".woff", ".woff2"];
 
 function loadFont(fontPath, styleIndex, psName) {
   const file = fontkit.openSync(fontPath);
@@ -21,62 +18,9 @@ function loadFont(fontPath, styleIndex, psName) {
   return file;
 }
 
-/**
- * Scan directories for font files and return metadata for each face.
- */
-function listFonts(dirs) {
-  const results = [];
-
-  for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue;
-
-    const files = fs.readdirSync(dir);
-    for (const file of files) {
-      const ext = path.extname(file).toLowerCase();
-      if (!FONT_EXTENSIONS.includes(ext)) continue;
-
-      const fullPath = path.join(dir, file);
-      try {
-        const opened = fontkit.openSync(fullPath);
-
-        if (opened.fonts) {
-          opened.fonts.forEach((font, i) => {
-            results.push({
-              filePath: fullPath,
-              fileName: file,
-              format: ext.replace(".", "").toUpperCase(),
-              styleIndex: i,
-              postscriptName: font.postscriptName,
-              familyName: font.familyName,
-              subfamilyName: font.subfamilyName || "",
-              numGlyphs: font.numGlyphs,
-            });
-          });
-        } else {
-          results.push({
-            filePath: fullPath,
-            fileName: file,
-            format: ext.replace(".", "").toUpperCase(),
-            styleIndex: null,
-            postscriptName: opened.postscriptName,
-            familyName: opened.familyName,
-            subfamilyName: opened.subfamilyName || "",
-            numGlyphs: opened.numGlyphs,
-          });
-        }
-      } catch (e) {
-        console.warn(`Skipping ${file}: ${e.message}`);
-      }
-    }
-  }
-
-  return results;
-}
-
 function getGlyphs(font, sentence) {
   const glyphs = font.glyphsForString(sentence);
   return glyphs.map((glyph) => ({
-    id: glyph.id,
     advanceWidth: glyph.advanceWidth,
     path: glyph.path.toSVG(),
   }));
@@ -94,7 +38,6 @@ function generateRandomGlyphs(font, length) {
     if (!glyph || !glyph.path) continue;
 
     result.push({
-      id: glyph.id,
       advanceWidth: glyph.advanceWidth,
       path: glyph.path.toSVG(),
     });
@@ -103,6 +46,32 @@ function generateRandomGlyphs(font, length) {
   return result;
 }
 
+const fontInfoCache = new Map();
+const fallbackCache = new Map();
+
+function getCacheKey(fontPath, styleIndex) {
+  return `${fontPath}::${styleIndex ?? 0}`;
+}
+
+/** Metadata for UI labels only (FontCard). `fontPath` must be absolute. */
+function getFontInfo(fontPath, styleIndex) {
+  const key = getCacheKey(fontPath, styleIndex);
+  if (fontInfoCache.has(key)) return fontInfoCache.get(key);
+
+  const font = loadFont(fontPath, styleIndex);
+  const ext = path.extname(fontPath).toLowerCase();
+  const info = {
+    format: ext.replace(".", "").toUpperCase(),
+    postscriptName: font.postscriptName,
+    familyName: font.familyName,
+    subfamilyName: font.subfamilyName || "",
+    numGlyphs: font.numGlyphs,
+  };
+  fontInfoCache.set(key, info);
+  return info;
+}
+
+/** Minimal payload for canvas. `fontPath` must be absolute. */
 function generatePreview({
   fontPath,
   psName,
@@ -120,21 +89,23 @@ function generatePreview({
   let usedFallback = false;
 
   if (useFallback && unsupported) {
-    glyphs = generateRandomGlyphs(font, characters.length);
+    const key = getCacheKey(fontPath, styleIndex);
+    if (fallbackCache.has(key)) {
+      glyphs = fallbackCache.get(key);
+    } else {
+      glyphs = generateRandomGlyphs(font, characters.length);
+      fallbackCache.set(key, glyphs);
+    }
     usedFallback = true;
   } else {
     glyphs = getGlyphs(font, sentence);
   }
 
   return {
-    fontInfo: {
-      postscriptName: font.postscriptName,
-      familyName: font.familyName,
-      unitsPerEm: font.unitsPerEm,
-    },
+    unitsPerEm: font.unitsPerEm,
     glyphs,
     usedFallback,
   };
 }
 
-module.exports = { generatePreview, listFonts };
+module.exports = { generatePreview, getFontInfo };

@@ -7,7 +7,7 @@
 export function renderGlyphsToCanvas(canvas, preview, fontSize) {
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
-  const scale = fontSize / preview.fontInfo.unitsPerEm;
+  const scale = fontSize / preview.unitsPerEm;
 
   let totalWidth = 0;
   preview.glyphs.forEach((g) => (totalWidth += g.advanceWidth * scale));

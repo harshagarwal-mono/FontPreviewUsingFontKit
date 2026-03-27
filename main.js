@@ -1,14 +1,12 @@
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('node:path')
-const { generatePreview, listFonts } = require("./fontPreviewService.js");
-
-const FONT_DIRS = [
-  path.join(__dirname, 'sample-fonts'),
-];
-
-ipcMain.handle('listFonts', () => listFonts(FONT_DIRS));
+const { generatePreview, getFontInfo } = require("./fontPreviewService.js");
 
 ipcMain.handle('generatePreview', (_event, opts) => generatePreview(opts));
+
+ipcMain.handle('getFontInfo', (_event, fontPath, styleIndex) =>
+  getFontInfo(fontPath, styleIndex),
+);
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
